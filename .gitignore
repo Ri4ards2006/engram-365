@@ -1,0 +1,8 @@
+/build/
+/pemento
+node_modules/
+/server/web/dist/*
+!/server/web/dist/.gitkeep
+*.db
+*.db-shm
+*.db-wal
