@@ -10,7 +10,7 @@ import (
 	"testing"
 	"testing/fstest"
 
-	"pemento/internal/store"
+	"engram/internal/store"
 )
 
 const goodID = "3f2b8c1e-0000-4000-8000-000000000001"

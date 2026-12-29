@@ -1,7 +1,7 @@
 #pragma once
 #include <array>
 
-namespace pemento {
+namespace engram {
 
 inline constexpr double kDiffMin = -4.0;
 inline constexpr double kDiffMax = 4.0;
@@ -52,4 +52,4 @@ struct Measure {
 // Reliable Change Index, negativ = schlechter.
 double changeZ(Measure base, Measure now);
 
-}  // namespace pemento
+}  // namespace engram

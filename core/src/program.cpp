@@ -1,12 +1,12 @@
-#include "pemento/program.hpp"
+#include "engram/program.hpp"
 
 #include <algorithm>
 #include <array>
 #include <iterator>
 
-#include "pemento/rng.hpp"
+#include "engram/rng.hpp"
 
-namespace pemento {
+namespace engram {
 namespace {
 
 // Reihenfolge = ID. Die Texte dazu liegen in web/src/content.ts; ein Test dort
@@ -120,4 +120,4 @@ DayPlan planDay(std::uint32_t seed, int day, Mode mode, std::uint32_t flags) {
     return p;
 }
 
-}  // namespace pemento
+}  // namespace engram

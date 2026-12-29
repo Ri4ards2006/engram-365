@@ -2,12 +2,12 @@
 #include <cstdio>
 #include <set>
 
-#include "pemento/estimator.hpp"
-#include "pemento/exercises.hpp"
-#include "pemento/program.hpp"
-#include "pemento/rng.hpp"
+#include "engram/estimator.hpp"
+#include "engram/exercises.hpp"
+#include "engram/program.hpp"
+#include "engram/rng.hpp"
 
-using namespace pemento;
+using namespace engram;
 
 static int failures = 0;
 #define CHECK(c) \

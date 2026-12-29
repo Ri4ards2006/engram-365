@@ -1,5 +1,5 @@
 /build/
-/pemento
+/engram
 node_modules/
 /server/web/dist/*
 !/server/web/dist/.gitkeep

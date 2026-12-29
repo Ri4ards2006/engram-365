@@ -5,12 +5,12 @@ import { build } from 'esbuild';
 
 const root = import.meta.dirname;
 const out = join(root, '../server/web/dist');
-const wasm = join(root, '../build/wasm/pemento.wasm');
-if (!existsSync(wasm)) throw new Error('build/wasm/pemento.wasm fehlt, erst `make wasm` ausführen');
+const wasm = join(root, '../build/wasm/engram.wasm');
+if (!existsSync(wasm)) throw new Error('build/wasm/engram.wasm fehlt, erst `make wasm` ausführen');
 
 for (const f of readdirSync(out)) if (f !== '.gitkeep') rmSync(join(out, f), { recursive: true });
 cpSync(join(root, 'public'), out, { recursive: true });
-cpSync(wasm, join(out, 'pemento.wasm'));
+cpSync(wasm, join(out, 'engram.wasm'));
 await build({
   entryPoints: { app: join(root, 'src/main.ts'), 'app-css': join(root, 'src/style.css') },
   outdir: out,

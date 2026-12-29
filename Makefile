@@ -17,7 +17,7 @@ web: wasm web/node_modules
 	cd web && npm run build
 
 server: web
-	cd server && CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o ../pemento .
+	cd server && CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o ../engram .
 
 test: wasm web/node_modules
 	mkdir -p build/native && cd build/native && cmake ../../core && cmake --build .
@@ -26,7 +26,7 @@ test: wasm web/node_modules
 	cd server && go vet ./... && go test ./...
 
 run: server
-	./pemento
+	./engram
 
 clean:
-	rm -rf build pemento
+	rm -rf build engram

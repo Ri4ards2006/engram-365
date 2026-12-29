@@ -8,7 +8,7 @@ import {
   type AppEvent, type NewEvent, type Session,
 } from '../src/state.ts';
 
-const core = await loadCore(readFileSync(new URL('../../build/wasm/pemento.wasm', import.meta.url)));
+const core = await loadCore(readFileSync(new URL('../../build/wasm/engram.wasm', import.meta.url)));
 const now = new Date(2026, 5, 15, 12);
 const daysAgo = (n: number) => new Date(now.getTime() - n * 86_400_000);
 let id = 0;

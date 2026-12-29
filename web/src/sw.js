@@ -1,5 +1,5 @@
 // __VERSION__ und __FILES__ setzt build.mjs ein.
-const CACHE = `pemento-${__VERSION__}`;
+const CACHE = `engram-${__VERSION__}`;
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(__FILES__)).then(() => self.skipWaiting()));

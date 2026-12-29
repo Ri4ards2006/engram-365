@@ -11,26 +11,26 @@ import (
 	"syscall"
 	"time"
 
-	"pemento/internal/api"
-	"pemento/internal/store"
-	"pemento/web"
+	"engram/internal/api"
+	"engram/internal/store"
+	"engram/web"
 )
 
 func main() {
 	if err := run(); err != nil {
-		slog.Error("pemento", "err", err)
+		slog.Error("engram", "err", err)
 		os.Exit(1)
 	}
 }
 
 func run() error {
 	addr := flag.String("addr", "127.0.0.1:8365", "Listen-Adresse")
-	db := flag.String("db", "pemento.db", "Pfad zur SQLite-Datei")
+	db := flag.String("db", "engram.db", "Pfad zur SQLite-Datei")
 	flag.Parse()
 
-	token := os.Getenv("PEMENTO_TOKEN")
+	token := os.Getenv("ENGRAM_TOKEN")
 	if token == "" && !api.IsLoopback(*addr) {
-		return errors.New("außerhalb von localhost ist PEMENTO_TOKEN Pflicht (Gesundheitsdaten)")
+		return errors.New("außerhalb von localhost ist ENGRAM_TOKEN Pflicht (Gesundheitsdaten)")
 	}
 
 	s, err := store.Open(*db)
@@ -52,7 +52,7 @@ func run() error {
 	defer stop()
 	serveErr := make(chan error, 1)
 	go func() { serveErr <- srv.ListenAndServe() }()
-	slog.Info("pemento läuft", "url", "http://"+*addr, "db", *db)
+	slog.Info("engram läuft", "url", "http://"+*addr, "db", *db)
 
 	select {
 	case err := <-serveErr:

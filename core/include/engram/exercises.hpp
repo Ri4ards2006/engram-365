@@ -1,7 +1,7 @@
 #pragma once
 #include <cstdint>
 
-namespace pemento {
+namespace engram {
 
 // Schwierigkeit d in [-4, 4] -> konkrete Parameter. Alle Mappings monoton.
 double speedDurationMs(double d);
@@ -35,4 +35,4 @@ WordPair wordPair(std::uint32_t seed, int index);
 double recallProbability(double stability, double days);
 double nextStability(double stability, double days, bool correct);
 
-}  // namespace pemento
+}  // namespace engram

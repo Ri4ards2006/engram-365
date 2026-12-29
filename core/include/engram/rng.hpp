@@ -2,7 +2,7 @@
 #include <cstdint>
 #include <utility>
 
-namespace pemento {
+namespace engram {
 
 // SplitMix64. Bewusst kein <random>: std::shuffle und die Distributions sind
 // implementation-defined, native Tests und WASM würden sonst divergieren.
@@ -40,4 +40,4 @@ private:
     std::uint64_t state_;
 };
 
-}  // namespace pemento
+}  // namespace engram

@@ -1,7 +1,7 @@
 // Lokales Event-Log mit Hintergrund-Sync. Die App funktioniert komplett ohne Server.
 import type { AppEvent, NewEvent } from './state.ts';
 
-const K = { events: 'pemento.events', pending: 'pemento.pending', cursor: 'pemento.cursor', token: 'pemento.token' };
+const K = { events: 'engram.events', pending: 'engram.pending', cursor: 'engram.cursor', token: 'engram.token' };
 const BATCH = 200;
 
 export type SyncStatus = 'ok' | 'offline' | 'unauthorized' | 'error';

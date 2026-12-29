@@ -1,7 +1,7 @@
 #pragma once
 #include <cstdint>
 
-namespace pemento {
+namespace engram {
 
 inline constexpr int kProgramDays = 365;
 
@@ -42,4 +42,4 @@ int movementCount();
 int lifestyleCount();
 bool movementIsSeated(int id);
 
-}  // namespace pemento
+}  // namespace engram

@@ -15,7 +15,7 @@ import (
 	"strings"
 	"time"
 
-	"pemento/internal/store"
+	"engram/internal/store"
 )
 
 const (

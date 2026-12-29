@@ -1,9 +1,9 @@
-#include "pemento/estimator.hpp"
+#include "engram/estimator.hpp"
 
 #include <algorithm>
 #include <cmath>
 
-namespace pemento {
+namespace engram {
 
 double priorMean(const Profile& p) {
     double m = 0.0;
@@ -70,4 +70,4 @@ double changeZ(Measure a, Measure b) {
            std::sqrt(a.sd * a.sd + b.sd * b.sd + 2 * kDayNoise * kDayNoise);
 }
 
-}  // namespace pemento
+}  // namespace engram

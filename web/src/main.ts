@@ -50,7 +50,7 @@ function nav() {
     return b;
   };
   return h('header', { className: 'top' },
-    h('span', { className: 'brand' }, logo(), 'Pemento'),
+    h('span', { className: 'brand' }, logo(), 'Engram'),
     h('nav', { attrs: { 'aria-label': 'Hauptmenü' } }, tab('today', 'Heute'), tab('progress', 'Verlauf'), tab('profile', 'Profil')));
 }
 
@@ -271,14 +271,14 @@ function profileForm(p: Profile | null, submit: string, onSave: (p: Profile) => 
 
 function onboarding() {
   return h('main', { className: 'narrow' },
-    h('span', { className: 'brand' }, logo(), 'Pemento'),
+    h('span', { className: 'brand' }, logo(), 'Engram'),
     title('Ein Jahr für deinen Kopf'),
     h('p', { className: 'lead' }, 'Jeden Tag eine Übung, etwas Bewegung und eine Sache für den Alltag. Verpasste Tage verfallen nicht, das Programm wartet.'),
     profileForm(null, 'Mit Tag 1 beginnen', (p) => {
       log.add({ type: 'profile', data: p });
       go('today');
     }),
-    h('p', { className: 'fine' }, 'Pemento ist kein Medizinprodukt, stellt keine Diagnose und kann Demenz nicht sicher verhindern. Bei Beschwerden oder vor ungewohntem Training frag bitte ärztlich nach.'));
+    h('p', { className: 'fine' }, 'Engram ist kein Medizinprodukt, stellt keine Diagnose und kann Demenz nicht sicher verhindern. Bei Beschwerden oder vor ungewohntem Training frag bitte ärztlich nach.'));
 }
 
 const SYNC = {
@@ -317,8 +317,8 @@ function settings(p: Profile) {
 // --- Start ----------------------------------------------------------------
 
 async function start() {
-  const res = await fetch('/pemento.wasm');
-  if (!res.ok) throw new Error(`pemento.wasm: HTTP ${res.status}`);
+  const res = await fetch('/engram.wasm');
+  if (!res.ok) throw new Error(`engram.wasm: HTTP ${res.status}`);
   core = await loadCore(await res.arrayBuffer());
   render();
   void log.sync();
@@ -332,5 +332,5 @@ async function start() {
 
 start().catch((err: unknown) => {
   console.error(err);
-  if (!core) app.textContent = 'Pemento konnte nicht starten. Lade die Seite neu.';
+  if (!core) app.textContent = 'Engram konnte nicht starten. Lade die Seite neu.';
 });

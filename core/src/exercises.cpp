@@ -1,12 +1,12 @@
-#include "pemento/exercises.hpp"
+#include "engram/exercises.hpp"
 
 #include <algorithm>
 #include <array>
 #include <cmath>
 
-#include "pemento/rng.hpp"
+#include "engram/rng.hpp"
 
-namespace pemento {
+namespace engram {
 namespace {
 double norm(double d) { return std::clamp(d, -4.0, 4.0) + 4.0; }  // [0, 8]
 
@@ -85,4 +85,4 @@ double nextStability(double s, double days, bool correct) {
     return std::min(s * gain, 365.0);
 }
 
-}  // namespace pemento
+}  // namespace engram
