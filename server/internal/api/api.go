@@ -18,6 +18,10 @@ import (
 	"engram/internal/store"
 )
 
+// ServerName steht im Server-Header. Daran erkennt ein zweiter Start, dass auf
+// dem Port schon engram läuft und kein fremdes Programm.
+const ServerName = "engram-365"
+
 const (
 	maxBody  = 1 << 20
 	maxBatch = 500
@@ -173,6 +177,7 @@ func static(web fs.FS) http.Handler {
 func headers(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		h := w.Header()
+		h.Set("Server", ServerName)
 		h.Set("Content-Security-Policy",
 			"default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'")
 		h.Set("X-Content-Type-Options", "nosniff")

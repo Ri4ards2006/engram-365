@@ -1,13 +1,17 @@
-.PHONY: all wasm web server test run clean
+.PHONY: all toolchain wasm web server test test-core test-web test-server release run clean
 
-# Braucht emcc im PATH (source emsdk_env.sh), Go, CMake und Node.
+VERSION ?= $(shell git describe --tags --always --dirty 2>/dev/null || echo dev)
+# Nimmt emcc aus dem PATH, sonst das von `make toolchain` angelegte .emsdk.
+EMSDK := if ! command -v emcmake >/dev/null; then . ./.emsdk/emsdk_env.sh >/dev/null 2>&1; fi
+
 all: server
 
-# `cd … && cmake` erzwingt die Shell: emsdk legt ein Verzeichnis namens cmake in
-# den PATH, das make sonst direkt auszuführen versucht.
+# Einmalig: Emscripten nach .emsdk/ laden.
+toolchain:
+	./scripts/toolchain.sh
+
 wasm:
-	emcmake cmake -S core -B build/wasm
-	cd build/wasm && cmake --build .
+	$(EMSDK); emcmake cmake -S core -B build/wasm && cmake --build build/wasm
 
 web/node_modules: web/package-lock.json
 	cd web && npm ci
@@ -17,16 +21,25 @@ web: wasm web/node_modules
 	cd web && npm run build
 
 server: web
-	cd server && CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o ../engram .
+	cd server && CGO_ENABLED=0 go build -trimpath -ldflags="-s -w -X main.version=$(VERSION)" -o ../engram .
 
-test: wasm web/node_modules
-	mkdir -p build/native && cd build/native && cmake ../../core && cmake --build .
-	ctest --test-dir build/native --output-on-failure
+test: test-core test-web test-server
+
+test-core:
+	mkdir -p build/native && cd build/native && cmake ../../core && cmake --build . && ctest --output-on-failure
+
+test-web: wasm web/node_modules
 	cd web && npm run check && npm test
+
+test-server:
 	cd server && go vet ./... && go test ./...
+
+# Archive für alle Plattformen nach dist/.
+release: web
+	./scripts/release.sh $(VERSION)
 
 run: server
 	./engram
 
 clean:
-	rm -rf build engram
+	rm -rf build dist engram

@@ -1,5 +1,7 @@
 /build/
 /engram
+/dist/
+/.emsdk/
 node_modules/
 /server/web/dist/*
 !/server/web/dist/.gitkeep

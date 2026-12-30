@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import { FLAGS, LIFESTYLE, MOVEMENTS, PHOTOSENSITIVE, WORDS } from '../src/content.ts';
 import { loadCore } from '../src/core.ts';
 import {
-  DAY_SLOT, duePairs, fold, localDate, nextPairIndex, shouldSeeDoctor, slotsFor, startEstimate, trends, verdict,
+  DAY_SLOT, duePairs, fold, isEvent, localDate, nextPairIndex, shouldSeeDoctor, slotsFor, startEstimate, trends, verdict,
   type AppEvent, type NewEvent, type Session,
 } from '../src/state.ts';
 
@@ -74,4 +74,14 @@ test('Spaced Repetition: fällig erst nach Ablauf der Stabilität', () => {
   assert.deepEqual(duePairs(core, s, now, 8), [0, 2]);
   assert.equal(nextPairIndex(s), 3);
   assert.equal(nextPairIndex(fold([], now)), 0);
+});
+
+test('Sicherung: gültige Events ja, kaputte nein', () => {
+  const ok = { ...profile, id: '3f2b8c1e-0000-4000-8000-000000000001' };
+  assert.equal(isEvent(ok), true);
+  assert.equal(isEvent(JSON.parse(JSON.stringify(ok))), true);
+  for (const bad of [
+    null, 1, {}, { ...ok, id: 'x' }, { ...ok, at: 'gestern' }, { ...ok, type: 'toString' }, { ...ok, data: null },
+    { ...ok, data: { ...ok.data, mode: 9 } }, { ...ok, data: { ...ok.data, seed: null } },
+  ]) assert.equal(isEvent(bad), false, JSON.stringify(bad));
 });

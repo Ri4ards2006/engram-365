@@ -17,7 +17,7 @@ const goodID = "3f2b8c1e-0000-4000-8000-000000000001"
 
 func newHandler(t *testing.T, token string) http.Handler {
 	t.Helper()
-	s, err := store.Open(filepath.Join(t.TempDir(), "mit leer?zeichen.db"))
+	s, err := store.Open(filepath.Join(t.TempDir(), "mit leer %23 ä.db"))
 	if err != nil {
 		t.Fatal(err)
 	}

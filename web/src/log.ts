@@ -1,5 +1,5 @@
 // Lokales Event-Log mit Hintergrund-Sync. Die App funktioniert komplett ohne Server.
-import type { AppEvent, NewEvent } from './state.ts';
+import { isEvent, type AppEvent, type NewEvent } from './state.ts';
 
 const K = { events: 'engram.events', pending: 'engram.pending', cursor: 'engram.cursor', token: 'engram.token' };
 const BATCH = 200;
@@ -54,6 +54,33 @@ export class EventLog {
     }
     this.save();
     void this.sync();
+  }
+
+  export(): string {
+    return JSON.stringify({ app: 'engram-365', events: this.events.map(({ id, type, at, data }) => ({ id, type, at, data })) });
+  }
+
+  // Ergänzt nur Unbekanntes. Liefert die Anzahl neuer Events, null bei ungültiger Datei.
+  import(text: string): number | null {
+    let items: unknown;
+    try {
+      items = (JSON.parse(text) as { events?: unknown } | null)?.events;
+    } catch {
+      return null;
+    }
+    if (!Array.isArray(items) || !items.every(isEvent)) return null;
+    const known = new Set(this.events.map((e) => e.id));
+    let added = 0;
+    for (const { id, type, at, data } of items) {
+      if (known.has(id)) continue;
+      known.add(id);
+      this.events.push({ id, type, at, data } as AppEvent);
+      this.pending.add(id);
+      added++;
+    }
+    this.save();
+    void this.sync();
+    return added;
   }
 
   sync(): Promise<void> {

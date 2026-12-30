@@ -1,0 +1,106 @@
+name: ci
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: server/go.mod
+          cache-dependency-path: server/go.sum
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - uses: actions/cache@v6
+        with:
+          path: .emsdk
+          key: emsdk-${{ runner.os }}-${{ hashFiles('scripts/toolchain.sh') }}
+      - run: make toolchain
+      - run: make test
+      - run: make release VERSION="$GITHUB_REF_NAME"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: dist
+          path: dist
+          if-no-files-found: error
+
+  # Go-Tests, dann Installer und echtes Binary auf jedem System.
+  platforms:
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, ubuntu-24.04-arm, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: server/go.mod
+          cache-dependency-path: server/go.sum
+      - run: go test ./...
+        working-directory: server
+      - uses: actions/download-artifact@v8
+        with:
+          name: dist
+          path: dist
+      - name: Serve archives
+        shell: bash
+        run: |
+          py=$(command -v python3 || command -v python)
+          (cd dist && nohup "$py" -m http.server 9000 --bind 127.0.0.1 >/dev/null 2>&1 &)
+          curl -fsS --retry 10 --retry-delay 1 --retry-all-errors http://127.0.0.1:9000/checksums.txt
+      - name: Install (Unix)
+        if: runner.os != 'Windows'
+        env:
+          ENGRAM_URL: http://127.0.0.1:9000
+        run: |
+          sh scripts/install.sh
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+      - name: Install (Windows PowerShell 5.1)
+        if: runner.os == 'Windows'
+        shell: powershell
+        env:
+          ENGRAM_URL: http://127.0.0.1:9000
+        run: |
+          Get-Content -Raw scripts/install.ps1 | Invoke-Expression
+          "$env:LOCALAPPDATA\Programs\engram-365" | Out-File -Append -Encoding utf8 $env:GITHUB_PATH
+      - name: Smoke test
+        shell: bash
+        run: |
+          engram -version
+          engram -no-open &
+          url=http://127.0.0.1:8365
+          curl -fsS --retry 15 --retry-delay 1 --retry-all-errors "$url/" | grep -q '<title>Engram'
+          curl -fsS "$url/engram.wasm" -o /dev/null
+          curl -fsS -X POST -H 'Content-Type: application/json' "$url/api/events" \
+            -d '{"events":[{"id":"3f2b8c1e-0000-4000-8000-000000000001","type":"task","at":"2026-01-01T00:00:00Z","data":{"day":1}}]}'
+          curl -fsS "$url/api/events" | grep -q '3f2b8c1e'
+          engram -no-open   # zweiter Start: erkennt den ersten und endet mit 0
+          kill %1
+
+  release:
+    needs: platforms
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: dist
+          path: dist
+      - run: gh release create "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY" --title "engram-365 $GITHUB_REF_NAME" --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}

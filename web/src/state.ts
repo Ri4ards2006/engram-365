@@ -34,6 +34,32 @@ export const PROGRAM_DAYS = 365;
 export const DAY_SLOT = 'day';
 const MS_PER_DAY = 86_400_000;
 
+const isNum = (v: unknown) => typeof v === 'number' && Number.isFinite(v);
+const NUMERIC: Record<EventType, string[]> = {
+  profile: ['birthYear', 'iq', 'edu', 'flags', 'mode', 'seed'],
+  session: ['day', 'exercise', 'prior', 'mean', 'sd', 'hits', 'trials'],
+  task: ['day'],
+  srs: ['pair', 'stability'],
+};
+
+// Prüft Events aus einer Sicherungsdatei. Ein kaputtes Event würde sonst jede
+// spätere Faltung treffen und ließe sich nicht mehr entfernen.
+export function isEvent(v: unknown): v is AppEvent {
+  if (typeof v !== 'object' || v === null) return false;
+  const e = v as Record<string, unknown>;
+  if (typeof e['id'] !== 'string' || !/^[0-9a-f-]{36}$/.test(e['id'])) return false;
+  if (typeof e['at'] !== 'string' || !/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(\.\d+)?Z$/.test(e['at']) || Number.isNaN(Date.parse(e['at']))) return false;
+  if (typeof e['type'] !== 'string' || !Object.hasOwn(NUMERIC, e['type'])) return false;
+  if (typeof e['data'] !== 'object' || e['data'] === null) return false;
+  const d = e['data'] as Record<string, unknown>;
+  if (!NUMERIC[e['type'] as EventType].every((k) => isNum(d[k]))) return false;
+  const oneOf4 = (x: unknown) => [0, 1, 2, 3].includes(x as number);
+  if (e['type'] === 'profile') return oneOf4(d['mode']);
+  if (e['type'] === 'session') return oneOf4(d['exercise']) && typeof d['retest'] === 'boolean';
+  if (e['type'] === 'task') return typeof d['slot'] === 'string' && typeof d['skipped'] === 'boolean' && typeof d['date'] === 'string';
+  return true;
+}
+
 export const localDate = (d: Date) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 

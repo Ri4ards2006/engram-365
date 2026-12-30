@@ -278,6 +278,7 @@ function onboarding() {
       log.add({ type: 'profile', data: p });
       go('today');
     }),
+    backup(() => go('today')),
     h('p', { className: 'fine' }, 'Engram ist kein Medizinprodukt, stellt keine Diagnose und kann Demenz nicht sicher verhindern. Bei Beschwerden oder vor ungewohntem Training frag bitte ärztlich nach.'));
 }
 
@@ -287,6 +288,28 @@ const SYNC = {
   unauthorized: 'Der Server verlangt ein Token. Trag es hier ein.',
   error: 'Der Server hat den Abgleich abgelehnt. Details stehen im Server-Log.',
 } as const;
+
+function backup(restored: () => void) {
+  const status = h('p', { attrs: { role: 'status' } });
+  const file = h('input', { type: 'file', accept: '.json,application/json', hidden: true });
+  file.onchange = async () => {
+    const f = file.files?.[0];
+    file.value = '';
+    if (!f) return;
+    const added = log.import(await f.text());
+    if (added === null) status.textContent = 'Das ist keine gültige Sicherung. Es wurde nichts geändert.';
+    else if (added === 0) status.textContent = 'Alles aus dieser Sicherung ist schon da.';
+    else restored();
+  };
+  const save = () => {
+    const url = URL.createObjectURL(new Blob([log.export()], { type: 'application/json' }));
+    h('a', { href: url, download: `engram-${localDate(new Date())}.json` }).click();
+    setTimeout(() => URL.revokeObjectURL(url), 10_000);
+  };
+  return h('section', {}, h('h2', {}, 'Sicherung'),
+    h('p', {}, 'Speichert Profil und Verlauf als Datei. Sie ist nicht verschlüsselt, also leg sie nicht offen ab.'),
+    h('div', { className: 'chips' }, button('Sicherung speichern', save), button('Sicherung laden', () => file.click())), file, status);
+}
 
 function settings(p: Profile) {
   const status = h('p', { attrs: { role: 'status' } });
@@ -305,6 +328,7 @@ function settings(p: Profile) {
         await log.sync();
         syncText.textContent = SYNC[log.status];
       })),
+    backup(() => go('today')),
     h('section', {}, h('h2', {}, 'Daten löschen'),
       h('p', {}, 'Löscht Profil und Verlauf auf diesem Gerät und auf dem Server.'),
       button('Alles löschen', async () => {

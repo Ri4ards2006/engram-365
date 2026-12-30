@@ -2,15 +2,27 @@
 
 <img src="./assets/banner.png" alt="ENGRAM spelled out in a grid of 365 cells" width="100%" />
 
-# engram-365
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/wordmark-dark.png" />
+  <img src="./assets/wordmark-light.png" alt="engram-365" width="390" />
+</picture>
 
 ### *A watchdog timer for your brain. Kick it once a day.*
 
-[![Core: C++20](https://img.shields.io/badge/Core-C%2B%2B20-00599C?style=for-the-badge&logo=cplusplus&logoColor=white)](#architecture)
-[![WASM: 21 KB, 0 imports](https://img.shields.io/badge/WASM-21%20KB%20%7C%200%20imports-654FF0?style=for-the-badge&logo=webassembly&logoColor=white)](#architecture)
-[![Server: Go](https://img.shields.io/badge/Server-Go-00ADD8?style=for-the-badge&logo=go&logoColor=white)](#architecture)
-[![Cloud: none](https://img.shields.io/badge/Cloud-none-2ea44f?style=for-the-badge)](#security-model)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue?style=for-the-badge)](LICENSE)
+[![ci](https://github.com/Ri4ards2006/engram-365/actions/workflows/ci.yml/badge.svg)](https://github.com/Ri4ards2006/engram-365/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/Ri4ards2006/engram-365?color=a3b75a)](https://github.com/Ri4ards2006/engram-365/releases/latest)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+
+![Linux](https://img.shields.io/badge/Linux-x64%20%7C%20arm64-FCC624?style=for-the-badge&logo=linux&logoColor=black)
+![macOS](https://img.shields.io/badge/macOS-Intel%20%7C%20Apple%20Silicon-000000?style=for-the-badge&logo=apple&logoColor=white)
+![Windows](https://img.shields.io/badge/Windows-x64%20%7C%20arm64-0078D4?style=for-the-badge&logo=data:image/svg%2bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0id2hpdGUiPjxwYXRoIGQ9Ik0xIDMuNSAxMC41IDJ2OS41SDF6TTEyIDEuOCAyMyAwdjExLjVIMTJ6TTEgMTNoOS41djkuNUwxIDIxek0xMiAxM2gxMXYxMWwtMTEtMS44eiIvPjwvc3ZnPg%3D%3D)
+![Raspberry Pi](https://img.shields.io/badge/Raspberry%20Pi-armv6%2B-C51A4A?style=for-the-badge&logo=raspberrypi&logoColor=white)
+
+![C++20](https://img.shields.io/badge/C%2B%2B20-00599C?style=flat-square&logo=cplusplus&logoColor=white)
+![WebAssembly](https://img.shields.io/badge/WebAssembly-654FF0?style=flat-square&logo=webassembly&logoColor=white)
+![Go](https://img.shields.io/badge/Go-00ADD8?style=flat-square&logo=go&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white)
+![SQLite](https://img.shields.io/badge/SQLite-003B57?style=flat-square&logo=sqlite&logoColor=white)
 
 [**Quick start**](#quick-start) · [**How it adapts**](#how-it-adapts) · [**Architecture**](#architecture) · [**Limits**](#limits)
 
@@ -34,21 +46,59 @@ Embedded people know the other half of the idea. A watchdog timer wants a regula
 
 ## Quick start
 
-Needs Go, CMake, Node 22.18+ and [Emscripten](https://emscripten.org/docs/getting_started/downloads.html).
+One binary, nothing else to install.
+
+**Linux, macOS, Raspberry Pi**
 
 ```bash
-source /path/to/emsdk/emsdk_env.sh
-make run     # one binary, then open http://localhost:8365
-make test    # C++ under ASan/UBSan, TypeScript, Go
+curl -fsSL https://raw.githubusercontent.com/Ri4ards2006/engram-365/main/scripts/install.sh | sh
 ```
 
-To reach it from other devices, a token is mandatory; without one the server refuses to start:
+**Windows** (PowerShell)
+
+```powershell
+irm https://raw.githubusercontent.com/Ri4ards2006/engram-365/main/scripts/install.ps1 | iex
+```
+
+Then run `engram`. Your browser opens at `http://localhost:8365`; stop it with Ctrl+C. Run the installer again to update. Both scripts verify the download's SHA-256 checksum.
+
+You can also grab an archive from the [latest release](https://github.com/Ri4ards2006/engram-365/releases/latest). The binaries are not code-signed, so Windows SmartScreen or macOS Gatekeeper may warn about files downloaded through a browser.
+
+| Data lives in | |
+| :--- | :--- |
+| Linux | `~/.config/engram-365/engram.db` |
+| macOS | `~/Library/Application Support/engram-365/engram.db` |
+| Windows | `%AppData%\engram-365\engram.db` |
+
+| Flag | Effect | Default |
+| :--- | :--- | :--- |
+| `-addr` | listen address | `127.0.0.1:8365` |
+| `-db` | database file | see above |
+| `-no-open` | do not open the browser | off |
+| `-version` | print the version | |
+
+Under *Profil* you can save everything to a file and load it on another machine.
+
+### Phone and other devices
+
+Run it on a machine that stays on, such as a Raspberry Pi. A token is mandatory; without one the server refuses to listen beyond localhost:
 
 ```bash
-ENGRAM_TOKEN=$(openssl rand -hex 24) ./engram -addr 0.0.0.0:8365
+ENGRAM_TOKEN=$(openssl rand -hex 24) engram -addr 0.0.0.0:8365
 ```
 
-Enter the token under *Profil* on each device. Put TLS or a VPN in front: plain HTTP exposes the token on the network, and browsers only allow offline mode over HTTPS or localhost.
+Enter the token under *Profil* on each device. Put TLS or a VPN in front: plain HTTP exposes the token on the network, and browsers only allow offline mode and installing to the home screen over HTTPS or localhost.
+
+### Build from source
+
+Needs Linux or macOS (or WSL) with Go, CMake and Node 22.18+.
+
+```bash
+make toolchain   # once: fetches the pinned Emscripten into .emsdk/
+make run         # build and start
+make test        # C++ under ASan/UBSan, TypeScript, Go
+make release     # archives for all platforms in dist/
+```
 
 ## How it adapts
 
@@ -96,6 +146,7 @@ The next difficulty $d$ is solved for a 75 to 85 % hit rate, depending on the qu
 | `core/` | C++20: estimator, planner, exercise sequences, spaced repetition, C ABI |
 | `server/` | Go: event sync, SQLite store, embedded frontend |
 | `web/` | TypeScript without a framework, service worker, build script |
+| `scripts/` | installers, toolchain setup, release build, logo rendering |
 
 ## Results at a glance
 
@@ -105,6 +156,7 @@ The next difficulty $d$ is solved for a 75 to 85 % hit rate, depending on the qu
 | Planner never repeats an exercise, movement or task on consecutive days | 292,000 generated days across all modes | `core/tests/` |
 | N-back sequences contain exactly the intended targets | 800 sequences, levels 1 to 4 | `core/tests/` |
 | Program state, retest priors, doctor-advice rule | against the real `.wasm` | `web/test/` |
+| Installer, binary, sync and second start | Linux x64 and arm64, macOS, Windows, on every push | `.github/workflows/ci.yml` |
 | Idempotency, validation, token, DNS rebinding, cross-origin | HTTP handler tests | `server/internal/api/` |
 
 These test the software. They say nothing about clinical validity.

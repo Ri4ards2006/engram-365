@@ -1,0 +1,5 @@
+{
+  "RT_GROUP_ICON": { "APP": { "0000": ["icon.png", "icon16.png"] } },
+  "RT_MANIFEST": { "#1": { "0409": { "identity": { "name": "engram-365" }, "description": "engram-365", "minimum-os": "win10", "execution-level": "as invoker", "dpi-awareness": "system", "long-path-aware": true } } },
+  "RT_VERSION": { "#1": { "0000": { "info": { "0409": { "FileDescription": "engram-365", "ProductName": "engram-365", "LegalCopyright": "MIT License", "OriginalFilename": "engram.exe" } } } } }
+}
