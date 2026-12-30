@@ -2,7 +2,8 @@
 
 VERSION ?= $(shell git describe --tags --always --dirty 2>/dev/null || echo dev)
 # Nimmt emcc aus dem PATH, sonst das von `make toolchain` angelegte .emsdk.
-EMSDK := if ! command -v emcmake >/dev/null; then . ./.emsdk/emsdk_env.sh >/dev/null 2>&1; fi
+# Direkt per PATH statt über emsdk_env.sh: das findet unter dash sein Verzeichnis nicht.
+EMSDK := if ! command -v emcmake >/dev/null; then export PATH="$$PWD/.emsdk/upstream/emscripten:$$PATH" EM_CONFIG="$$PWD/.emsdk/.emscripten"; fi
 
 all: server
 
